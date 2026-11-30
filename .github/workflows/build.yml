@@ -68,9 +68,18 @@ jobs:
           SECRET_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.SECRET_RELEASE_KEYSTORE_PASSWORD }}
         run: |
           echo "$SECRET_RELEASE_KEYSTORE_BASE64" | base64 --decode > /root/release.keystore
-          sed 's@keystore/release=".*"@keystore/release="/root/release.keystore"@g' -i export_presets.cfg
-          sed 's@keystore/release_user=".*"@keystore/release_user="'"$SECRET_RELEASE_KEYSTORE_USER"'"@g' -i export_presets.cfg
-          sed 's@keystore/release_password=".*"@keystore/release_password="'"$SECRET_RELEASE_KEYSTORE_PASSWORD"'"@g' -i export_presets.cfg
+          awk '
+            /^\[preset\.[0-9]+\]$/        { android = 0 }
+            /^platform="Android"$/        { android = 1 }
+            android && /^keystore\/release(_user|_password)?=/ { next }
+            { print }
+            android && /^\[preset\.[0-9]+\.options\]$/ {
+              print "keystore/release=\"/root/release.keystore\""
+              print "keystore/release_user=\"" ENVIRON["SECRET_RELEASE_KEYSTORE_USER"] "\""
+              print "keystore/release_password=\"" ENVIRON["SECRET_RELEASE_KEYSTORE_PASSWORD"] "\""
+            }
+          ' export_presets.cfg > export_presets.cfg.tmp
+          mv export_presets.cfg.tmp export_presets.cfg
 
       - name: Build
         working-directory: ${{ env.PROJECT_PATH }}
