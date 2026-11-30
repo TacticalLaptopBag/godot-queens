@@ -13,14 +13,4 @@ In order for GitHub workflows to function, a few secrets must be set in the repo
 
 ## New Release Checklist
 
-- [ ] Update Godot project settings version
-- [ ] Update F-Droid metadata with current version
-- [ ] Bump Android versionCode in both F-Droid and Android export profiles
-- [ ] Modify RELEASE.md with changes since last version
-- [ ] Merge changes to main
-- [ ] Push tag (change VERSION):
-```bash
-export VERSION=v0.0.0
-git tag --annotate --cleanup=whitespace --file RELEASE.md $VERSION
-git push --tags
-```
+Run `./release.py 0.0.0`, replace `0.0.0` with the next semantic version.
